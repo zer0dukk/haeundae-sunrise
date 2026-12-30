@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>해운대 산책 맵</title>
+<meta name="claude:search" content="부산 해운대를 모티브로 만든 사실적인 3D 해변 맵. 해운대역 앞에서 구남로를 지나 백사장과 수평선까지 도트 캐릭터 여섯 명 가운데 골라 직접 걸어 다닌다. 한국 시간으로 자정까지는 밤이고 자정에 해돋이가 시작되며, 미리 보기로 다른 시각도 볼 수 있다. 캠프파이어 통나무에 앉을 수 있고, 다른 사람과 함께 걸을 수 있는 멀티플레이 주소로 이어진다. 3D walking game map, multiplayer, pixel art characters, Haeundae beach, sunrise.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Jua&family=Noto+Sans+KR:wght@400;600;900&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>
+:root{color-scheme:dark;--ink:#fdf6ec;--glass:rgba(18,26,34,.58);--line:rgba(253,246,236,.2);--sun:#ff9a5a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#25303f;color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:grab}#view:active{cursor:grabbing}
+.ui{position:fixed;transition:opacity .3s}.clean .ui,body:not(.ready) .ui{opacity:0;pointer-events:none}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;padding:0 14px;border-radius:10px;cursor:pointer;white-space:nowrap}
+button:hover{background:rgba(253,246,236,.14)}button[aria-pressed=true],button[aria-expanded=true]{background:var(--sun);color:#2a1408;font-weight:600}
+:focus-visible{outline:2px solid var(--sun);outline-offset:2px}#view:focus-visible{outline:none}
+#place{left:calc(20px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));margin:0;font:400 30px/1.1 "Do Hyeon","Noto Sans KR",sans-serif;text-shadow:0 1px 10px rgba(0,0,0,.55)}
+#keys{max-width:calc(100% - 340px);left:calc(20px + env(safe-area-inset-left));top:calc(52px + env(safe-area-inset-top));margin:0;font-size:14px;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.bar{background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:14px;padding:4px;display:flex;align-items:center}
+#phase{left:50%;transform:translateX(-50%);top:calc(92px + env(safe-area-inset-top));margin:0;padding:8px 18px;border-radius:20px;background:var(--glass);font-size:16px;text-align:center;font-variant-numeric:tabular-nums;max-width:calc(100% - 32px)}#phase[hidden]{display:none}
+#tools{right:calc(16px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top))}
+#time{left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));width:min(760px,calc(100% - 32px));flex-wrap:wrap}
+#time .r{display:flex;align-items:center;gap:8px;width:100%;padding-right:14px}#clock{font:400 22px/1 "Do Hyeon",sans-serif;min-width:62px;text-align:right;font-variant-numeric:tabular-nums}
+#hour{flex:1;height:44px;accent-color:var(--sun);margin:0;cursor:pointer}
+#hour[hidden],#until[hidden]{display:none}#until{flex:1;text-align:center;font-variant-numeric:tabular-nums}
+#people{padding:0 12px;white-space:nowrap;font-size:15px}#people a{color:inherit}
+#tags{inset:0;overflow:hidden;pointer-events:none}#tags span{position:absolute;left:0;top:0;padding:1px 9px;border-radius:10px;background:rgba(18,26,34,.62);font-size:14px;white-space:nowrap}
+#panel label{display:block;font-size:14px;margin-bottom:4px}#nick{width:100%;height:44px;margin-bottom:12px;padding:0 12px;font:inherit;color:inherit;background:rgba(253,246,236,.1);border:1px solid var(--line);border-radius:10px;-webkit-user-select:text;user-select:text}
+#go{display:flex;width:100%;overflow-x:auto;scrollbar-width:none}#go button{flex:1 0 auto;font-size:15px;padding:0 10px}
+#panel{right:calc(16px + env(safe-area-inset-right));top:calc(74px + env(safe-area-inset-top));width:min(330px,calc(100% - 32px));background:rgba(18,26,34,.95);border-radius:14px;padding:16px;z-index:2}#panel[hidden]{display:none}
+#panel h2{margin:0 0 6px;font:400 22px/1.2 "Do Hyeon",sans-serif}#panel p{margin:0 0 12px;font-size:14px}
+#panel{max-height:calc(100% - 190px);overflow-y:auto}#panel .end{display:flex;justify-content:flex-end}
+#cast{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}#cast button{padding:6px 2px 8px;font-size:13px;line-height:1.3;background:rgba(253,246,236,.1)}#cast button:hover{background:rgba(253,246,236,.2)}#cast button[aria-pressed=true]{background:var(--sun)}#cast canvas{display:block;width:70px;height:100px;margin:-6px auto 4px}
+#act{right:calc(16px + env(safe-area-inset-right));bottom:calc(140px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:10px}#act button{background:var(--glass);min-height:52px;padding:0 20px;border-radius:26px}#act #sit{background:var(--ink);color:#2a1408;font-weight:600}#act button[aria-pressed=true]{background:var(--sun)}#act [hidden]{display:none}
+#joy{display:none;left:calc(20px + env(safe-area-inset-left));bottom:calc(140px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:rgba(18,26,34,.35);border:1px solid var(--line);touch-action:none}#knob{position:absolute;inset:32px;border-radius:50%;background:rgba(253,246,236,.75)}
+@media(pointer:coarse){#joy{display:block}#keys{display:none}}
+@media(max-width:600px){#phase{top:calc(120px + env(safe-area-inset-top))}#place{font-size:24px;top:calc(76px + env(safe-area-inset-top))}#panel{top:calc(112px + env(safe-area-inset-top))}#keys{display:none}#tools button{padding:0 10px;font-size:14px}}
+#load{position:fixed;inset:0;display:grid;place-content:end start;padding:0 8vw 12vh;gap:12px;background:linear-gradient(#2c3a55,#7a6a80 48%,#f0a071 63%,#ffd29a 66%,#3f5768 66.3%,#1d2c3a);transition:opacity .8s}.ready #load{opacity:0;pointer-events:none}
+#load h1{margin:0;font:400 clamp(34px,7vw,52px)/1.05 "Do Hyeon","Noto Sans KR",sans-serif}#loadt{margin:0}#load div{width:min(320px,70vw);height:4px;background:rgba(253,246,236,.25)}#bar{display:block;height:100%;width:2%;background:var(--ink);transition:width .3s}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){#time .r{flex-wrap:wrap;justify-content:space-between}#until{flex:0 0 100%;order:-1;padding-top:8px}#act,#joy{bottom:calc(172px + env(safe-area-inset-bottom))}}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="해운대 3D 맵. 방향키나 WASD로 걷고 드래그로 둘러봅니다"></canvas>
+<div id="tags" class="ui" aria-hidden="true"></div>
+<h1 id="place" class="ui" aria-live="polite">해운대역 앞 광장</h1>
+<p id="keys" class="ui">WASD·방향키 걷기, R 달리기(Shift 누르는 동안도), Space 점프, E 통나무에 앉기, 드래그로 둘러보기, 휠로 거리 조절, H 화면만 보기</p>
+<p id="phase" class="ui" role="status" hidden></p>
+<div id="tools" class="ui bar"><span id="people" role="status">연결 중</span><button id="sound" aria-pressed="false">파도 소리</button><button id="sprite" aria-expanded="false" aria-controls="panel">캐릭터</button></div>
+<section id="panel" class="ui" hidden>
+<h2>캐릭터 고르기</h2>
+<label for="nick">머리 위에 보일 이름</label><input id="nick" maxlength="10" placeholder="비우면 캐릭터 이름" autocomplete="off" spellcheck="false">
+<div id="cast"></div>
+<div class="end"><button id="close">닫기</button></div>
+</section>
+<div id="act" class="ui"><button id="sit" hidden>앉기 (E)</button><button id="run" aria-pressed="false">달리기</button></div>
+<div id="joy" class="ui" aria-hidden="true"><span id="knob"></span></div>
+<div id="time" class="ui bar">
+<div class="r"><button id="play" aria-pressed="false">해돋이 미리 보기</button><span id="until"></span><input id="hour" hidden type="range" min="6" max="20" step="0.05" value="7.9" aria-label="시각"><output id="clock"></output></div>
+<nav id="go" aria-label="장소로 이동"><button data-go="station">해운대역</button><button data-go="gunam">구남로</button><button data-go="plaza">이벤트 광장</button><button data-go="beach">백사장</button><button data-go="fire">캠프파이어</button><button data-go="mipo">미포</button><button data-go="dongbaek">동백섬 쪽</button></nav>
+</div>
+<div id="load"><h1>해운대 산책 맵</h1><p id="loadt">불러오는 중</p><div><span id="bar"></span></div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
