@@ -39,6 +39,7 @@ button:hover{background:rgba(253,246,236,.14)}button[aria-pressed=true],button[a
 #joy{display:none;left:calc(20px + env(safe-area-inset-left));bottom:calc(88px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:rgba(18,26,34,.35);border:1px solid var(--line);touch-action:none}#knob{position:absolute;inset:32px;border-radius:50%;background:rgba(253,246,236,.75)}
 @media(pointer:coarse){#joy{display:block}#keys{display:none}}
 @media(max-width:600px){#phase{top:calc(120px + env(safe-area-inset-top))}#place{font-size:24px;top:calc(76px + env(safe-area-inset-top))}#panel{top:calc(112px + env(safe-area-inset-top))}#keys{display:none}#tools button{padding:0 10px;font-size:14px}}
+#greet{position:fixed;left:0;right:0;top:15%;z-index:1;pointer-events:none;text-align:center;padding:0 12px;color:#fff;text-shadow:0 0 6px rgba(70,20,10,.95),0 2px 4px rgba(70,20,10,.9),0 0 28px rgba(120,40,10,.75);animation:greet 1.6s ease-out}#greet[hidden]{display:none}#greet p{margin:0;font-family:"Black Han Sans","Do Hyeon","Noto Sans KR",sans-serif;line-height:1.2;word-break:keep-all}#greet p:first-child{font-size:min(11.5vw,12vh,86px)}#greet p+p{font-size:min(7vw,6.5vh,42px);margin-top:6px}@keyframes greet{from{opacity:0;transform:translateY(24px) scale(.92)}}
 #load{position:fixed;inset:0;display:grid;place-content:end start;padding:0 8vw 12vh;gap:12px;background:linear-gradient(#2c3a55,#7a6a80 48%,#f0a071 63%,#ffd29a 66%,#3f5768 66.3%,#1d2c3a);transition:opacity .8s}.ready #load{opacity:0;pointer-events:none}
 #load h1{margin:0;font:400 clamp(34px,7vw,52px)/1.05 "Do Hyeon","Noto Sans KR",sans-serif}#loadt{margin:0}#load div{width:min(320px,70vw);height:4px;background:rgba(253,246,236,.25)}#bar{display:block;height:100%;width:2%;background:var(--ink);transition:width .3s}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -49,6 +50,7 @@ button:hover{background:rgba(253,246,236,.14)}button[aria-pressed=true],button[a
 <div id="tags" class="ui" aria-hidden="true"></div>
 <h1 id="place" class="ui" aria-live="polite">해운대역 앞 광장</h1>
 <p id="keys" class="ui">WASD·방향키 걷기, R 달리기(Shift 누르는 동안도), Space 점프, E 통나무에 앉기, 드래그로 둘러보기, 휠로 거리 조절, Enter 채팅, H 화면만 보기</p>
+<div id="greet" role="status" hidden><p>새해가 밝았어요</p><p>내년도 화이팅!</p></div>
 <p id="phase" class="ui" role="status" hidden></p>
 <div id="tools" class="ui bar"><span id="people" role="status">연결 중</span><button id="sound" aria-pressed="false">파도 소리</button><button id="sprite" aria-expanded="false" aria-controls="panel">캐릭터</button></div>
 <section id="panel" class="ui" hidden>
