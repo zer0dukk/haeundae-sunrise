@@ -48,8 +48,8 @@ async function start(saved = {}) {
   // ---- 시간
   // 하늘은 모두 현실 시각(clock.js)을 따른다
   let phaseS = '-', L = live();
-  // 새해 첫날: 해가 수평선 위로 다 올라온 때(해돋이 261초)부터 해돋이가 끝날 때까지 크게 인사한다
-  const phase = () => { const hi = !(L.mode === 'rise' && L.first && L.s >= 261); if ($('greet').hidden !== hi) $('greet').hidden = hi; let s = ''; if (L.mode === 'rise') { s = L.s < riseT ? '해돋이가 시작됐어요' : L.s < 300 ? (L.first ? `${L.first}년 첫 해가 떠오르고 있어요` : '해가 떠오르고 있어요') : ''; }
+  // 새해 첫날: 해돋이가 끝난 뒤 00:07 부터 1분 동안 크게 인사하고, 마지막 8초에 서서히 사라진다
+  const phase = () => { const hi = !(L.first && L.s >= 420 && L.s < 480); if ($('greet').hidden !== hi) $('greet').hidden = hi; $('greet').classList.toggle('out', !hi && L.s >= 472); let s = ''; if (L.mode === 'rise') { s = L.s < riseT ? '해돋이가 시작됐어요' : L.s < 300 ? (L.first ? `${L.first}년 첫 해가 떠오르고 있어요` : '해가 떠오르고 있어요') : ''; }
     if (!hi) s = ''; else if (s && pl.v <= -14) s += '. 백사장으로 가면 잘 보여요'; if (s !== phaseS) { phaseS = s; $('phase').textContent = s; $('phase').hidden = !s; } };
   let hour = L.hour, wantHour = null, gen = null, expo = 1, turn = 0;
   const applyHour = (h, env) => { sky.setHour(h, env); expo = sky.exposure; bloom.strength = 0.16 + 0.20 * G.uNight.value; grade.uniforms.uN.value = G.uNight.value; const e = Math.asin(sky.dir.y); grade.uniforms.uW.value = clamp(1 - Math.abs(e - 0.03) / 0.22, 0, 1); }; await step('하늘 계산하는 중', 82); await Promise.race([sync(), new Promise(q => setTimeout(q, 2500))]); L = live(); hour = L.hour; applyHour(hour); r.toneMappingExposure = expo;
