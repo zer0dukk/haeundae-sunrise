@@ -14,8 +14,8 @@ export function makeCamp(scene) {
     B.cyl(x, y - 0.1, z, 0.62, 0.13, { col: '#1a1512', seg: 18, f: [1, 0, 0, 0] });
     for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + R() * 0.4, lo = V3(Math.cos(a) * 0.42, 0.05, Math.sin(a) * 0.42), hi = V3(-Math.cos(a) * 0.05, 0.62, -Math.sin(a) * 0.05), d = hi.clone().sub(lo); log(V3(x, y, z).add(lo.clone().lerp(hi, 0.5)), d.clone().normalize(), d.length(), 0.055 + R() * 0.02, '#33251b', '#7a5430'); }
     for (let i = 0; i < 9; i++) { const a = R() * 6.28, r = R() * 0.34; B.box(x + Math.cos(a) * r, y + 0.03, z + Math.sin(a) * r, 0.09, 0.05, 0.08, { rot: a, col: '#ff4a12', f: [0.9, 0, 0.12, 0.05] }); }
-    // 불을 빙 둘러 통나무 5개. 방향이 다 달라서 카메라를 어디로 돌려도 앞모습과 뒷모습 자리가 있다. 간격은 일부러 조금씩 어긋나게
-    for (const a of [-2.55, -1.3, 0.05, 1.15, 2.45]) { const D = 2.75, lx = x + Math.sin(a) * D, lz = z - Math.cos(a) * D, ly = sandH(lx, lz), t = V3(Math.cos(a), 0, Math.sin(a)); log(V3(lx, ly + 0.14, lz), t, 1.75, 0.17, ['#5a4433', '#4f3d30', '#64503c', '#574235'][Math.floor(R() * 4)], '#c39a68'); for (let k = 0; k < 2; k++) log(V3(lx, ly + 0.03, lz).addScaledVector(t, k ? 0.55 : -0.55).add(V3(Math.sin(a) * 0.24, 0, -Math.cos(a) * 0.24)), V3(-Math.sin(a), 0, Math.cos(a)), 0.2, 0.06, '#4a392c', '#a07c50');
+    // 통나무는 모두 불의 도시 쪽에만 둔다(바다를 등지는 자리 없음). 각도를 작게 잡아 바다를 보는 카메라에는 다 뒷모습이다. 앞줄 3개, 사이에 뒷줄 2개로 어긋나게
+    for (const [a, D] of [[-0.7, 3.2], [0.02, 3.05], [0.68, 3.25], [-0.37, 4.85], [0.33, 5]]) { const lx = x + Math.sin(a) * D, lz = z - Math.cos(a) * D, ly = sandH(lx, lz), t = V3(Math.cos(a), 0, Math.sin(a)); log(V3(lx, ly + 0.14, lz), t, 1.6, 0.17, ['#5a4433', '#4f3d30', '#64503c', '#574235'][Math.floor(R() * 4)], '#c39a68'); for (let k = 0; k < 2; k++) log(V3(lx, ly + 0.03, lz).addScaledVector(t, k ? 0.55 : -0.55).add(V3(Math.sin(a) * 0.24, 0, -Math.cos(a) * 0.24)), V3(-Math.sin(a), 0, Math.cos(a)), 0.2, 0.06, '#4a392c', '#a07c50');
       const lv = lz - C(lx); seats.push({ x: lx, v: lv, yaw: -a, tx: t.x, tz: t.z, y: ly }); solid(lx, lv, Math.abs(t.x) * 1.6 + 0.3, Math.abs(t.z) * 1.6 + 0.3, 0.45); }
     solid(x, v, 1.35, 1.35, 1.2);
     // 장작더미
