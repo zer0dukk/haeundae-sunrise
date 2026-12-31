@@ -14,7 +14,7 @@ import { makeProps } from './props.js';
 import { makeCamp } from './camp.js';
 import { Player } from './player.js';
 import { CAST, portrait } from './characters.js';
-import { riseT, live, sync, hms } from './clock.js';
+import { riseT, live, sync } from './clock.js';
 import { Net } from './net.js';
 import { Others, cleanName } from './others.js';
 import { makeChat } from './chat.js';
@@ -48,7 +48,7 @@ async function start(saved = {}) {
   // ---- 시간
   // 하늘은 모두 현실 시각(clock.js)을 따른다
   let phaseS = '-', L = live();
-  const phase = () => { let s = ''; if (L.mode === 'rise') { const left = Math.ceil(riseT - L.s); s = left > 0 ? `해 뜨기까지 ${left >= 60 ? Math.floor(left / 60) + '분 ' : ''}${left % 60}초` : L.s < 300 ? (L.first ? `${L.first}년 첫 해가 떠오르고 있어요` : '해가 떠오르고 있어요') : ''; } else if (L.mode === 'night' && L.left <= 60) s = `해돋이 시작까지 ${Math.ceil(L.left)}초`;
+  const phase = () => { let s = ''; if (L.mode === 'rise') { s = L.s < riseT ? '해돋이가 시작됐어요' : L.s < 300 ? (L.first ? `${L.first}년 첫 해가 떠오르고 있어요` : '해가 떠오르고 있어요') : ''; }
     if (s && pl.v <= -14) s += '. 백사장으로 가면 잘 보여요'; if (s !== phaseS) { phaseS = s; $('phase').textContent = s; $('phase').hidden = !s; } };
   let hour = L.hour, wantHour = null, gen = null, expo = 1, turn = 0;
   const applyHour = (h, env) => { sky.setHour(h, env); expo = sky.exposure; bloom.strength = 0.16 + 0.20 * G.uNight.value; grade.uniforms.uN.value = G.uNight.value; const e = Math.asin(sky.dir.y); grade.uniforms.uW.value = clamp(1 - Math.abs(e - 0.03) / 0.22, 0, 1); }; await step('하늘 계산하는 중', 82); await Promise.race([sync(), new Promise(q => setTimeout(q, 2500))]); L = live(); hour = L.hour; applyHour(hour); r.toneMappingExposure = expo;
@@ -97,7 +97,7 @@ async function start(saved = {}) {
   tick(0, 0.016); comp.render(); $('bar').style.width = '100%'; document.body.classList.add('ready'); setTimeout(() => $('load').remove(), 900); r.domElement.focus({ preventScroll: true }); connect(); setInterval(sync, 600000);
 
   // ---- 루프 + 자동 화질 조절
-  let last = performance.now(), T = 0, acc = 0, cnt = 0, lastSet = 0, lastWhere = '', settle = 2.5, envAt = 0, envDue = false, lastUntil = '';
+  let last = performance.now(), T = 0, acc = 0, cnt = 0, lastSet = 0, lastWhere = '', settle = 2.5, envAt = 0, envDue = false;
   r.setAnimationLoop(now => {
     const raw = (now - last) / 1000; last = now; if (lost) return; const dt = Math.min(raw, 0.05); T += dt;
     // 자동 화질: 그리기 전에 바꿔야 빈 화면이 보이지 않는다. 내려간 화질은 다시 올리지 않아 오르내림이 없다
@@ -107,7 +107,7 @@ async function start(saved = {}) {
     // 현실 시각
     { const was = L.mode; L = live(); if (was === 'night' && L.mode === 'rise' && pl.v > -14 && !pl.sit) turn = 3;
       const far = Math.abs(L.hour - hour) > 0.15; hour = L.hour; if (far) wantHour = hour; else if (!gen && wantHour === null && Math.abs(hour - sky.hour) > (L.mode === 'morning' ? 0.004 : 1e-5)) gen = sky.compute(hour, 2, false);
-      const u = hms(L.s); if (u !== lastUntil) { lastUntil = u; $('clock').textContent = u; $('until').textContent = L.mode === 'rise' ? '지금 해돋이가 진행 중이에요' : `자정 해돋이까지 ${hms(Math.ceil(L.left))}`; } }
+    }
     if (gen && gen.next().done) { gen = null; expo = sky.exposure; envDue = true; grade.uniforms.uW.value = clamp(1 - Math.abs(Math.asin(sky.dir.y) - 0.03) / 0.22, 0, 1); }
     if (envDue && now - envAt > (L.mode === 'rise' || L.mode === 'lapse' ? 2500 : 250) && now - lastSet > 200) { envDue = false; envAt = now; sky.bakeEnv(); }
     r.toneMappingExposure = lerp(r.toneMappingExposure, expo, 1 - Math.exp(-dt * 5));
