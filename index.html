@@ -25,10 +25,10 @@ button:hover{background:rgba(253,246,236,.14)}button[aria-pressed=true],button[a
 #people{padding:0 12px;white-space:nowrap;font-size:15px}#people a{color:inherit}
 #tags{inset:0;overflow:hidden;pointer-events:none}#tags div{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:3px;width:max-content}#tags span{padding:1px 9px;border-radius:10px;background:rgba(18,26,34,.62);font-size:14px;white-space:nowrap}
 #tags p{margin:0;max-width:220px;padding:5px 11px;border-radius:14px;background:var(--ink);color:#1d2530;font-size:14px;line-height:1.35;text-align:center;overflow-wrap:anywhere}#tags p[hidden],#tags span[hidden]{display:none}
-#chatlog{left:calc(12px + env(safe-area-inset-left));bottom:calc(88px + env(safe-area-inset-bottom));width:min(360px,calc(100% - 160px));max-height:34vh;overflow-y:auto;overscroll-behavior:contain;padding:8px 12px;border-radius:14px;background:rgba(12,18,26,.82);border:1px solid var(--line);font-size:16px;line-height:1.45;touch-action:pan-y;-webkit-user-select:text;user-select:text}#chatlog:empty{display:none}#chatlog p{margin:0;padding:3px 0;overflow-wrap:anywhere}#chatlog b{color:#ffb98a;margin-right:4px}
+#chatbox{left:calc(12px + env(safe-area-inset-left));bottom:calc(88px + env(safe-area-inset-bottom));width:min(360px,calc(100% - 160px));display:flex;flex-direction:column;max-height:34vh;padding:0 6px 6px 12px;border-radius:14px;background:rgba(12,18,26,.82);border:1px solid var(--line);font-size:16px;line-height:1.45}#chatbox[hidden]{display:none}#chathead{display:flex;justify-content:space-between;align-items:center;font-size:13px;opacity:.85}#chatlog{overflow-y:auto;overscroll-behavior:contain;min-height:0;touch-action:pan-y;-webkit-user-select:text;user-select:text}#chatlog p{margin:0;padding:3px 0;overflow-wrap:anywhere}#chatlog b{color:#ffb98a;margin-right:4px}
 #chat{left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));width:min(420px,calc(100% - 32px));gap:4px;z-index:3}#chat[hidden]{display:none}#msg{flex:1;height:44px;padding:0 12px;font:inherit;color:inherit;background:transparent;border:0;-webkit-user-select:text;user-select:text}
 @media(pointer:coarse),(max-width:600px){#chat{top:calc(132px + env(safe-area-inset-top));bottom:auto}}
-@media(pointer:coarse),(max-width:600px){#chatlog{top:calc(184px + env(safe-area-inset-top));bottom:auto;width:min(340px,calc(100% - 24px));max-height:22vh;font-size:15px}}
+@media(pointer:coarse),(max-width:600px){#chatbox{top:calc(184px + env(safe-area-inset-top));bottom:auto;width:min(340px,calc(100% - 24px));max-height:22vh;font-size:15px}}
 #panel label{display:block;font-size:14px;margin-bottom:4px}#nick{width:100%;height:44px;margin-bottom:12px;padding:0 12px;font:inherit;color:inherit;background:rgba(253,246,236,.1);border:1px solid var(--line);border-radius:10px;-webkit-user-select:text;user-select:text}
 #go{display:flex;width:100%;overflow-x:auto;scrollbar-width:none}#go button{flex:1 0 auto;font-size:15px;padding:0 10px}
 #panel{right:calc(16px + env(safe-area-inset-right));top:calc(74px + env(safe-area-inset-top));width:min(330px,calc(100% - 32px));background:rgba(18,26,34,.95);border-radius:14px;padding:16px;z-index:2}#panel[hidden]{display:none}
@@ -57,8 +57,8 @@ button:hover{background:rgba(253,246,236,.14)}button[aria-pressed=true],button[a
 <div id="cast"></div>
 <div class="end"><button id="close">닫기</button></div>
 </section>
-<div id="chatlog" class="ui" role="log"></div>
-<form id="chat" class="ui bar" hidden><input id="msg" maxlength="80" placeholder="할 말을 적어요" autocomplete="off" enterkeyhint="send" aria-label="채팅"><button type="submit">보내기</button></form>
+<div id="chatbox" class="ui" hidden><div id="chathead"><span>채팅</span><button id="logx" type="button">닫기</button></div><div id="chatlog" role="log"></div></div>
+<form id="chat" class="ui bar" hidden><input id="msg" maxlength="80" placeholder="할 말을 적어요" autocomplete="off" enterkeyhint="send" aria-label="채팅"><button type="submit">보내기</button><button id="msgx" type="button" aria-label="입력창 닫기">✕</button></form>
 <div id="act" class="ui"><button id="talk" hidden aria-expanded="false">채팅</button><button id="sit" hidden>앉기 (E)</button><button id="run" aria-pressed="false">달리기</button></div>
 <div id="joy" class="ui" aria-hidden="true"><span id="knob"></span></div>
 <div id="time" class="ui bar">
