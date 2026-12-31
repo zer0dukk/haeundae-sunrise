@@ -6,6 +6,12 @@ import { sheet, TALL } from './characters.js';
 // 스프라이트 시트 규격(기본): 가로 = 걷기 프레임, 세로 = 방향(아래, 왼쪽, 오른쪽, 위). 투명 PNG
 export const SHEET = { cols: 4, rows: 4, height: TALL };
 
+// 통나무에 앉은 자리: 옆에서 보면 엉덩이가 통나무 가운데에, 앞뒤에서 보면 통나무 겉면 바로 앞뒤에 오게 놓는다. 숨 쉬듯 아주 조금 오르내린다
+export function placeSit(mesh, blob, x, y, z, face, yaw, w, h, drawn, t) {
+  const c = Math.cos(face - yaw), d = 0.03 + (c < 0 ? -0.2 * c : 0.01 * c), fx = Math.sin(face), fz = Math.cos(face);
+  mesh.position.set(x + fx * d, y + (drawn ? -0.01 - 0.02 * Math.max(0, c) : -0.2 * h), z + fz * d); mesh.scale.set(w, h * (1 + 0.008 * Math.sin(t * 2.1 + x)), 1); mesh.rotation.set(0, yaw + Math.PI, 0); blob.position.set(x + fx * 0.24, y + 0.03, z + fz * 0.24);
+}
+
 export class Player {
   constructor(scene, cam, dom) {
     this.fov = cam.fov;
@@ -69,8 +75,7 @@ export class Player {
     const s = this.sit; this.x = s.x; this.v = s.v; this.y = s.y; this.floor0 = s.y; this.moving = false; this.face = s.yaw; this.fr = 0; this.fast = 0;
     if (s.turn > 0) { s.turn -= dt * 0.7; const d = Math.atan2(Math.sin(s.yaw * 0.6 - this.yaw), Math.cos(s.yaw * 0.6 - this.yaw)); this.yaw += d * (1 - Math.exp(-dt * 4)); if (this.userYaw > 1.5) s.turn = 0; }
     this.userYaw = Math.max(0, (this.userYaw || 0) - dt); let rel = s.yaw - this.yaw; rel = Math.atan2(Math.sin(rel), Math.cos(rel)); const a = Math.abs(rel); let row = 0, flip = false; if (this.rows === 4) row = a < 0.8 ? 3 : a > 2.35 ? 0 : rel > 0 ? 1 : 2; else if (this.rows === 1) flip = rel > 0; else if (this.rows === 8) row = ((Math.round((Math.PI - rel) / (Math.PI / 4)) % 8) + 8) % 8; else row = a < 1.57 ? Math.min(1, this.rows - 1) : 0;
-    this.tex.offset.set((flip ? 1 : 0) / this.cols, 1 - (row + 1) / this.rows); this.tex.repeat.x = (flip ? -1 : 1) / this.cols; const z = s.v + C(s.x), fx = Math.sin(s.yaw), fz = Math.cos(s.yaw), h = this.sit4 ? -0.02 : -0.2 * this.h; // 앉은 그림이 없는 시트는 다리가 모래에 살짝 묻히게 낮춘다
-    const nr = 0.3 * Math.max(0, -Math.cos(rel)); this.mesh.position.set(s.x + fx * 0.26 - Math.sin(this.yaw) * nr, s.y + h, z + fz * 0.26 - Math.cos(this.yaw) * nr); this.mesh.scale.set(this.w, this.h, 1); this.mesh.rotation.set(0, this.yaw + Math.PI, 0); this.blob.position.set(s.x + fx * 0.3, s.y + 0.03, z + fz * 0.3); this.puff(dt, G.uTime.value, 0, s.y, z); this.camera(dt);
+    this.tex.offset.set((flip ? 1 : 0) / this.cols, 1 - (row + 1) / this.rows); this.tex.repeat.x = (flip ? -1 : 1) / this.cols; const z = s.v + C(s.x); placeSit(this.mesh, this.blob, s.x, s.y, z, s.yaw, this.yaw, this.w, this.h, !!this.sit4, G.uTime.value); this.puff(dt, G.uTime.value, 0, s.y, z); this.camera(dt);
   }
   // 달릴 때 발밑에 이는 모래
   puff(dt, t, v, y, z) {

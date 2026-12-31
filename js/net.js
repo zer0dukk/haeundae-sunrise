@@ -25,9 +25,10 @@ export class Net {
   }
   join() { this.jr = String(++this.ref); this.ws.send(JSON.stringify({ topic: this.topic, event: 'phx_join', ref: this.jr, join_ref: this.jr, payload: { config: { broadcast: { self: false, ack: false }, presence: { key: '' }, postgres_changes: [], private: false } } })); }
   lost() { clearTimeout(this.full); clearTimeout(this.retry); this.on = false; this.fail++; this.st('wait', this.fail); this.retry = setTimeout(() => this.open(), Math.min(30000, 1000 * 2 ** Math.min(this.fail, 5)) * (0.7 + Math.random() * 0.6)); }
+  say(p) { if (!this.on) return false; this.cast(p); return true; }
   hello() { this.send({ q: 1 }); }
   bye() { this.cast({ bye: 1 }); this.on = false; this.ws?.close(1000); }
-  hear(p) { if (!p || typeof p !== 'object' || typeof p.i !== 'string' || p.i.length > 16 || p.i === ME) return; if (p.bye) return this.o.drop(p.i); this.o.recv(p); if (p.q === 1 && !this.ans) this.ans = setTimeout(() => { this.ans = 0; this.send(); }, 80 + Math.random() * 700); }
+  hear(p) { if (!p || typeof p !== 'object' || typeof p.i !== 'string' || p.i.length > 16 || p.i === ME) return; if (p.bye) return this.o.drop(p.i); if ('t' in p) return this.o.hear(p); this.o.recv(p); if (p.q === 1 && !this.ans) this.ans = setTimeout(() => { this.ans = 0; this.send(); }, 80 + Math.random() * 700); }
   send(extra) { const s = this.mine(); this.last = s; this.sentAt = performance.now(); this.cast({ ...s, ...extra }); }
   beat() { const t = performance.now(), n = this.o.map.size + 1; if (this.ws?.readyState === 1 && t - (this.hb || 0) > 25000) { if (t - this.pong > 90000) { this.ws.onclose = null; this.ws.close(); return this.lost(); } this.hb = t; this.raw('phoenix', 'heartbeat', {}); } if (this.on && n > 1 && t - this.sentAt > Math.max(20, n * n / 30) * 1000) this.send(); this.o.expire(); }
   // 매 프레임 부른다. 방향이나 속도가 바뀌었을 때, 그리고 걷는 동안 가끔 위치를 바로잡으러 보낸다

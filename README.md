@@ -8,5 +8,6 @@
 
 - `js/clock.js`: 현실 시각에 맞춘 밤과 해돋이
 - `js/net.js`: 멀티플레이 통신 (Supabase Realtime 방송)
-- `js/others.js`: 다른 사람 캐릭터와 이름표
+- `js/others.js`: 다른 사람 캐릭터, 이름표, 말풍선
+- `js/chat.js`: 채팅
 - 시험용 주소: `?at=23:59:50`은 내 화면만 그 시각부터, `?room=이름`은 따로 떨어진 방
